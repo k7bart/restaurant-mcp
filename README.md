@@ -1,8 +1,6 @@
 # restaurant-mcp
 
-Катерина’s first [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server — a small TypeScript example that exposes one tool, **`get-menu`**, for a restaurant menu.
-
-This repo is intentionally simple: one transport, one tool, in-memory data, and a README that teaches as you go.
+[Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server — a small TypeScript example that exposes one tool, **`get-menu`**, for a restaurant menu.
 
 ---
 
@@ -12,11 +10,11 @@ This repo is intentionally simple: one transport, one tool, in-memory data, and 
 
 Think of three roles:
 
-| Role | What it is | In this repo |
-| --- | --- | --- |
-| **Host** | The app with the model (e.g. Cursor) | Cursor Agent chat |
-| **Client** | The MCP connector inside the host | Cursor’s MCP client |
-| **Server** | Your process that exposes tools/resources | `src/index.ts` |
+| Role       | What it is                                | In this repo        |
+| ---------- | ----------------------------------------- | ------------------- |
+| **Host**   | The app with the model (e.g. Cursor)      | Cursor Agent chat   |
+| **Client** | The MCP connector inside the host         | Cursor’s MCP client |
+| **Server** | Your process that exposes tools/resources | `src/index.ts`      |
 
 The host launches your server as a child process and speaks **JSON-RPC** with it. You don’t invent a custom plugin API — you implement MCP once, and any MCP-capable host can use it.
 
@@ -33,8 +31,8 @@ Official TypeScript getting-started guide: [Build your first server](https://ts.
 
 ## What this server does
 
-| Tool | Purpose |
-| --- | --- |
+| Tool       | Purpose                                                                         |
+| ---------- | ------------------------------------------------------------------------------- |
 | `get-menu` | Returns the restaurant menu as text. Optional filters: `category`, `veganOnly`. |
 
 Menu categories: `breakfast`, `desserts`, `beverages`.
@@ -93,11 +91,11 @@ Then nothing else happens until a host connects. That is expected.
 
 ### Scripts
 
-| Script | Command | What it does |
-| --- | --- | --- |
-| `npm start` / `npm run dev` | `tsx src/index.ts` | Run the MCP server over stdio |
-| `npm run inspector` | MCP Inspector + server | Open a local UI to call `get-menu` |
-| `npm run typecheck` | `tsc --noEmit` | Type-check without emitting JS |
+| Script                      | Command                | What it does                       |
+| --------------------------- | ---------------------- | ---------------------------------- |
+| `npm start` / `npm run dev` | `tsx src/index.ts`     | Run the MCP server over stdio      |
+| `npm run inspector`         | MCP Inspector + server | Open a local UI to call `get-menu` |
+| `npm run typecheck`         | `tsc --noEmit`         | Type-check without emitting JS     |
 
 There is **no build step** for day-to-day use: [`tsx`](https://tsx.is/) runs TypeScript directly (same pattern as the official SDK tutorial).
 
@@ -142,7 +140,7 @@ This repo ships [`.cursor/mcp.json`](.cursor/mcp.json):
 2. Trust / enable the MCP server when prompted
 3. Confirm **`restaurant-mcp`** appears under Cursor **Settings → MCP** with tool `get-menu`
 4. In **Agent** chat, ask something like:  
-   *“What’s on the breakfast menu?”* or *“Show me vegan dishes.”*
+   _“What’s on the breakfast menu?”_ or _“Show me vegan dishes.”_
 
 Cursor should propose calling `get-menu` (you approve the tool call).
 
@@ -199,14 +197,14 @@ Start in [`src/index.ts`](src/index.ts):
 
 ## Design choices (first MCP)
 
-| Choice | Why |
-| --- | --- |
-| TypeScript + official `@modelcontextprotocol/server` (v2) | Matches current SDK docs |
-| stdio transport | Simplest for local Cursor / Inspector |
-| One tool | Learn tools before resources/prompts/HTTP |
-| In-memory menu | No API keys or DB for the first win |
-| Zod `inputSchema` | Validation + typed args from one definition |
-| `tsx` (no compile step) | Same as the official “first server” tutorial |
+| Choice                                                    | Why                                          |
+| --------------------------------------------------------- | -------------------------------------------- |
+| TypeScript + official `@modelcontextprotocol/server` (v2) | Matches current SDK docs                     |
+| stdio transport                                           | Simplest for local Cursor / Inspector        |
+| One tool                                                  | Learn tools before resources/prompts/HTTP    |
+| In-memory menu                                            | No API keys or DB for the first win          |
+| Zod `inputSchema`                                         | Validation + typed args from one definition  |
+| `tsx` (no compile step)                                   | Same as the official “first server” tutorial |
 
 When you’re ready for more: add a second tool, a **resource** for the raw menu JSON, or serve the same `createServer` factory over **HTTP** for remote clients.
 
@@ -214,12 +212,12 @@ When you’re ready for more: add a second tool, a **resource** for the raw menu
 
 ## Troubleshooting
 
-| Symptom | Likely cause |
-| --- | --- |
+| Symptom                                | Likely cause                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
 | Server exits immediately with an error | Fix `npm start` in the terminal first; Cursor can’t attach to a crashing process |
-| Host connects then drops | Something wrote to **stdout** (`console.log`) — switch to `console.error` |
-| Tools don’t appear in Cursor | Check Settings → MCP; reload window; ensure `npm install` was run |
-| Model never calls `get-menu` | Use **Agent** mode; ask a menu-specific question; confirm the tool is enabled |
+| Host connects then drops               | Something wrote to **stdout** (`console.log`) — switch to `console.error`        |
+| Tools don’t appear in Cursor           | Check Settings → MCP; reload window; ensure `npm install` was run                |
+| Model never calls `get-menu`           | Use **Agent** mode; ask a menu-specific question; confirm the tool is enabled    |
 
 A healthy manual start prints one stderr line and then waits. That process is what every host attaches to.
 
