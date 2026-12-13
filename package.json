@@ -1,0 +1,32 @@
+{
+  "name": "restaurant-mcp",
+  "version": "1.0.0",
+  "description": "First TypeScript MCP server for the restaurant — exposes a get-menu tool",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx src/index.ts",
+    "inspector": "npx @modelcontextprotocol/inspector npx tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "typescript",
+    "restaurant"
+  ],
+  "author": "Kateryna Bartienieva",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
