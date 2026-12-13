@@ -39,7 +39,7 @@ Official TypeScript getting-started guide: [Build your first server](https://ts.
 
 Menu categories: `breakfast`, `desserts`, `beverages`.
 
-Data lives in [`src/menu.ts`](src/menu.ts) — a short in-memory list inspired by the restaurant app. No database required.
+Data lives in [`src/menu.ts`](src/menu.ts) — a short in-memory list typed as shared [`Dish`](https://github.com/k7bart/restaurant-types) from `@k7bart/restaurant-shared-types`. No database required.
 
 ---
 

@@ -14,9 +14,11 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 
-import { MENU, MENU_CATEGORIES, type MenuItem } from "./menu.js";
+import type { Dish } from "@k7bart/restaurant-shared-types";
 
-function formatItem(item: MenuItem): string {
+import { MENU, MENU_CATEGORIES } from "./menu.js";
+
+function formatItem(item: Dish): string {
   const tags = [
     item.isVegan ? "vegan" : null,
     item.isDishOfTheDay ? "dish of the day" : null,
