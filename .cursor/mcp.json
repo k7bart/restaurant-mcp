@@ -2,7 +2,10 @@
   "mcpServers": {
     "restaurant-mcp": {
       "command": "npx",
-      "args": ["tsx", "src/index.ts"]
+      "args": ["tsx", "src/index.ts"],
+      "env": {
+        "RESTAURANT_API_URL": "http://localhost:3000"
+      }
     }
   }
 }

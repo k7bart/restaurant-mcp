@@ -4,6 +4,7 @@ import * as z from "zod/v4";
 
 import type { Dish } from "@k7bart/restaurant-shared-types";
 
+import { type ApiEvent, fetchEvents } from "./fetchEvents.js";
 import { MENU, MENU_CATEGORIES } from "./menu.js";
 
 function formatItem(item: Dish): string {
@@ -13,6 +14,28 @@ function formatItem(item: Dish): string {
   ].filter(Boolean);
   const suffix = tags.length ? ` [${tags.join(", ")}]` : "";
   return `- ${item.name} ($${item.price})${suffix}\n  ${item.description}`;
+}
+
+function formatEvent(event: ApiEvent): string {
+  const when = new Date(event.date)
+    .toISOString()
+    .slice(0, 16)
+    .replace("T", " ");
+  const price = event.price != null ? `$${event.price}` : "price TBA";
+  const title = event.title?.trim() || event.pathName;
+  const meta = [
+    event.subtitle,
+    event.specialGuest && `guest: ${event.specialGuest}`,
+    event.ageLimit != null && `${event.ageLimit}+`,
+    event.language,
+  ].filter(Boolean);
+
+  const lines = [
+    `- ${title} (${when} UTC) — ${price}`,
+    `  path: ${event.pathName}`,
+  ];
+  if (meta.length) lines.push(`  ${meta.join(" · ")}`);
+  return lines.join("\n");
 }
 
 function createServer(): McpServer {
@@ -77,8 +100,57 @@ function createServer(): McpServer {
     },
   );
 
+  // First real HTTP tool: public GET /events on restaurant-backend.
+  // get-menu stays in-memory until the BE has a menu/catalog API.
+  server.registerTool(
+    "list-events",
+    {
+      description:
+        "List upcoming restaurant events from the backend API " +
+        "(title, date, price, pathName, and related details).",
+      inputSchema: z.object({}),
+    },
+    async () => {
+      try {
+        const events = await fetchEvents();
+
+        if (events.length === 0) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: "No events found. The backend returned an empty list.",
+              },
+            ],
+          };
+        }
+
+        const body = events.map(formatEvent).join("\n\n");
+        return {
+          content: [
+            {
+              type: "text",
+              text: `# Events (${events.length})\n\n${body}`,
+            },
+          ],
+        };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Could not list events: ${message}`,
+            },
+          ],
+          isError: true,
+        };
+      }
+    },
+  );
+
   return server;
 }
 
 void serveStdio(createServer);
-console.error("restaurant-mcp running on stdio (tool: get-menu)");
+console.error("restaurant-mcp running on stdio (tools: get-menu, list-events)");
