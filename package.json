@@ -1,7 +1,7 @@
 {
   "name": "restaurant-mcp",
   "version": "1.0.0",
-  "description": "First TypeScript MCP server for the restaurant — exposes a get-menu tool",
+  "description": "TypeScript MCP server for the restaurant — get-menu (in-memory) and list-events (HTTP)",
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx src/index.ts",
