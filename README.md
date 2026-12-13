@@ -33,7 +33,7 @@ Official TypeScript getting-started guide: [Build your first server](https://ts.
 
 | Tool          | Purpose                                                                         | Data source                              |
 | ------------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
-| `get-menu`    | Returns the restaurant menu as text. Optional filters: `category`, `veganOnly`. | In-memory [`src/menu.ts`](src/menu.ts)   |
+| `get-menu`    | Returns the restaurant menu as text. Optional filters: `category`, `veganOnly`. | In-memory [`src/menu/`](src/menu/)       |
 | `list-events` | Lists restaurant events (title, date, price, pathName, …).                      | HTTP `GET /events` on restaurant-backend |
 
 Menu categories: `breakfast`, `desserts`, `beverages`.
@@ -63,11 +63,15 @@ Put the backend base URL in the host env (Cursor MCP config), not in source:
 ```
 restaurant-mcp/
 ├── src/
-│   ├── index.ts         # MCP server + tools + stdio entry
-│   ├── menu.ts          # Sample in-memory menu data
-│   └── fetchEvents.ts   # HTTP client for GET /events
+│   ├── index.ts              # MCP server bootstrap + stdio entry
+│   ├── menu/
+│   │   ├── data.ts           # Sample in-memory menu data
+│   │   └── tool.ts           # get-menu registration + formatting
+│   └── events/
+│       ├── fetch.ts          # HTTP client for GET /events
+│       └── tool.ts           # list-events registration + formatting
 ├── .cursor/
-│   └── mcp.json         # Cursor project MCP config (stdio + env)
+│   └── mcp.json              # Cursor project MCP config (stdio + env)
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -215,8 +219,8 @@ Start in [`src/index.ts`](src/index.ts):
    - handler — returns `{ content: [{ type: "text", text: "…" }] }`
 3. **`serveStdio(createServer)`** wires stdin/stdout and builds one server instance per connection.
 
-[`src/menu.ts`](src/menu.ts) is plain sample data for `get-menu`.  
-[`src/fetchEvents.ts`](src/fetchEvents.ts) is the HTTP helper for `list-events` — notice how little business logic lives there.
+[`src/menu/`](src/menu/) holds sample data and the `get-menu` tool.  
+[`src/events/`](src/events/) holds the HTTP client and the `list-events` tool.
 
 ---
 

@@ -1,18 +1,5 @@
-/**
- * Sample restaurant menu data.
- *
- * In a real product this would come from your API or database.
- * For a first MCP, a small in-memory list keeps the focus on the
- * protocol (tools + transport), not on data plumbing.
- *
- * Shapes come from `@k7bart/restaurant-shared-types` so this teaching
- * server stays aligned with the restaurant app’s Dish / Category contract.
- * We keep a flat `Dish[]` (not nested `Category.dishes`) for a simpler tool.
- */
-
 import type { Category, Dish } from "@k7bart/restaurant-shared-types";
 
-/** Category name union from the shared `Category` type. */
 export type MenuCategory = Category["name"];
 
 export const MENU: Dish[] = [

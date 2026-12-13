@@ -1,16 +1,5 @@
-/**
- * Thin HTTP client for restaurant-backend public events.
- *
- * MCP stays an adapter: tools + friendly text here, data + persistence on the BE.
- * Set RESTAURANT_API_URL in the host env (see .cursor/mcp.json) — never hardcode it.
- */
-
 import type { Event, Response } from "@k7bart/restaurant-shared-types";
 
-/**
- * GET /events returns Mongo lean docs: `_id` instead of `id`, and `date` as an
- * ISO string over the wire. Shared `Event` still describes the product fields.
- */
 export type ApiEvent = Omit<Event, "id" | "date" | "photo"> & {
   _id?: string;
   id?: string;
@@ -23,7 +12,7 @@ export async function fetchEvents(): Promise<ApiEvent[]> {
   if (!base) {
     throw new Error(
       "RESTAURANT_API_URL is not set. Add it to .cursor/mcp.json env " +
-        '(e.g. "http://localhost:3000") and restart the MCP server.',
+        '(e.g. "http://localhost:8080") and restart the MCP server.',
     );
   }
 

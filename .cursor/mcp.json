@@ -4,7 +4,8 @@
       "command": "npx",
       "args": ["tsx", "src/index.ts"],
       "env": {
-        "RESTAURANT_API_URL": "http://localhost:3000"
+        "RESTAURANT_API_URL": "https://restaurant-backend-oas7.onrender.com",
+        "RESTAURANT_SITE_URL": "https://b-art.netlify.app"
       }
     }
   }
