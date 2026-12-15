@@ -2,6 +2,12 @@ import type { Category, Dish } from "@k7bart/restaurant-shared-types";
 
 export type MenuCategory = Category["name"];
 
+export const MENU_CATEGORIES = [
+  "breakfast",
+  "desserts",
+  "beverages",
+] as const satisfies readonly MenuCategory[];
+
 export const MENU: Dish[] = [
   {
     id: "croque-madame",
@@ -62,10 +68,4 @@ export const MENU: Dish[] = [
     price: 4,
     isVegan: false,
   },
-];
-
-export const MENU_CATEGORIES: MenuCategory[] = [
-  "breakfast",
-  "desserts",
-  "beverages",
 ];

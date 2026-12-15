@@ -3,101 +3,101 @@ import * as z from "zod/v4";
 
 import { type ApiEvent, fetchEvents } from "./fetch.js";
 
-const SITE_URL =
-  process.env.RESTAURANT_SITE_URL?.replace(/\/$/, "") ||
-  "https://b-art.netlify.app";
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 50;
+const DEFAULT_SITE_URL = "https://b-art.netlify.app";
 
-function formatEventDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
+function siteBaseUrl(): string {
+  const raw = process.env.RESTAURANT_SITE_URL || DEFAULT_SITE_URL;
+  return raw.replace(/\/$/, "");
+}
+
+function toEventPayload(event: ApiEvent) {
+  const site = siteBaseUrl();
+  return {
+    title: event.title?.trim() || event.pathName,
+    date: event.date,
+    price: event.price ?? null,
+    pathName: event.pathName,
+    url: `${site}/events/${event.pathName}`,
+    photo: event.photo ?? null,
+    specialGuest: event.specialGuest ?? null,
+    ageLimit: event.ageLimit ?? null,
+    language: event.language ?? null,
+    menu: event.menu ?? null,
+    subtitle: event.subtitle ?? null,
+  };
+}
+
+type EventPayload = ReturnType<typeof toEventPayload>;
+
+function renderImage(event: EventPayload): string | null {
+  if (!event.photo) return null;
+  return `![${event.title.replaceAll("[", "").replaceAll("]", "")}](${event.photo})`;
+}
+
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const day = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "long",
     timeZone: "UTC",
-  }).format(new Date(iso));
+  }).format(date);
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(date);
+  return `${day} · ${time} UTC`;
 }
 
-function formatEventDescription(event: ApiEvent): string {
-  const parts = [
+function renderCard(event: EventPayload): string {
+  const lines = [
+    renderImage(event),
+    `${event.subtitle ? `*${event.subtitle}* ` : ""}**${event.title}**`,
+    [formatDate(event.date), event.price != null && `$${event.price}`]
+      .filter(Boolean)
+      .join(" · "),
     event.specialGuest && `Special guest: ${event.specialGuest}`,
-    event.ageLimit != null && `Age limit: ${event.ageLimit}+`,
-    event.language && `Language: ${event.language}`,
     event.menu?.length && `Menu: ${event.menu.join(", ")}`,
-  ].filter(Boolean);
+    `[Event page](${event.url})`,
+  ];
 
-  return parts.length ? `${parts.join(". ")}` : "No description available.";
+  return lines.filter(Boolean).join("\n\n");
 }
-
-function squarePhotoUrl(url: string, size = 400): string {
-  try {
-    const u = new URL(url);
-    if (!u.hostname.endsWith("imagekit.io")) return url;
-    if (u.searchParams.has("tr") || u.pathname.includes("/tr:")) return url;
-
-    u.searchParams.set("tr", `w-${size},h-${size},fo-center,q-90`);
-    return u.toString();
-  } catch {
-    return url;
-  }
-}
-
-function formatEvent(event: ApiEvent): string {
-  const title = event.title?.trim() || event.pathName;
-  const price = event.price != null ? `$${event.price}` : "price TBA";
-  const photo = event.photo
-    ? `![${title}](${squarePhotoUrl(event.photo)})`
-    : "_No photo_";
-
-  return [
-    `### ${title}`,
-    "",
-    photo,
-    "",
-    `- Date: ${formatEventDate(event.date)}`,
-    `- Price: ${price}`,
-    `- Description: ${formatEventDescription(event)}`,
-    `- Link: ${SITE_URL}/events/${event.pathName}`,
-  ].join("\n");
-}
-
 export function registerEventsTools(server: McpServer): void {
   server.registerTool(
     "list-events",
     {
       description:
         "List upcoming restaurant events as vertical markdown cards " +
-        "(photo, date, description, price, link, separated by ---). " +
-        "Show the returned markdown to the user as-is — do not reformat " +
-        "into a table or strip images/links.",
-      inputSchema: z.object({}),
+        "separated by ---. Each card starts with an embedded photo " +
+        "(![title](image url)), then the date, description, price, and a " +
+        "link to the event page. Show the returned markdown to the user " +
+        "exactly as received so photos render as images. Do not replace " +
+        "photos with links, and do not reformat the cards into a table.",
+      inputSchema: z.object({
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_LIMIT)
+          .optional()
+          .describe(
+            `Max events to return (1–${MAX_LIMIT}). Defaults to ${DEFAULT_LIMIT}.`,
+          ),
+      }),
     },
-    async () => {
+    async ({ limit }) => {
       try {
-        const events = await fetchEvents();
-
-        if (events.length === 0) {
-          return {
-            content: [
-              {
-                type: "text",
-                text: "No events found. The backend returned an empty list.",
-              },
-            ],
-          };
-        }
-
-        const preamble =
-          "Show the following event cards to the user exactly as written. " +
-          "Keep each photo, description, and link. Do not convert to a table.\n\n";
-        const body = events.map(formatEvent).join("\n\n---\n\n");
+        const cards = (await fetchEvents())
+          .slice(0, limit ?? DEFAULT_LIMIT)
+          .map((event) => renderCard(toEventPayload(event)));
 
         return {
           content: [
             {
               type: "text",
-              text: `${preamble}# Events (${events.length})\n\n${body}`,
+              text: cards.join("\n\n---\n\n") || "No upcoming events.",
             },
           ],
         };

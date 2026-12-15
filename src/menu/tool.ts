@@ -21,9 +21,11 @@ function renderMenu(items: Dish[]): string {
     else groups.set(item.category, [item]);
   }
 
-  return MENU_CATEGORIES.filter((c) => groups.has(c))
-    .map((c) => `## ${c}\n${groups.get(c)!.map(formatItem).join("\n")}`)
-    .join("\n\n");
+  return MENU_CATEGORIES.flatMap((c) => {
+    const dishes = groups.get(c);
+    if (!dishes) return [];
+    return [`## ${c}\n${dishes.map(formatItem).join("\n")}`];
+  }).join("\n\n");
 }
 
 export function registerMenuTools(server: McpServer): void {
